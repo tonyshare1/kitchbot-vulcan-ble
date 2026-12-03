@@ -36,3 +36,9 @@ A lightweight, 100% static **Web Bluetooth PWA** for controlling the **KitchBot 
 ### Hardware Notes
 - **Timer behavior**: Countdown starts only after the probe reaches the target temperature (`tick2 > 0`). When the schedule completes, the Vulcan transitions to `0002/0003` (**Done / Keep-Warm**) rather than turning off.
 - **Autonomous cool-down tip**: To stop heating automatically after a timed cook without keeping Bluetooth connected, append a final step with a low non-zero temperature below room temperature (e.g. `10.0 °C` for `1 min`).
+
+## Headless Agent Skill & Python CLI
+Want an AI agent or script to control your KitchBot Vulcan directly over BLE without any frontend?
+- Skill instructions & raw GATT spec: [`skills/kitchbot-vulcan-ble/SKILL.md`](skills/kitchbot-vulcan-ble/SKILL.md)
+- Headless Python (`bleak`) CLI with `--json` output: [`skills/kitchbot-vulcan-ble/scripts/vulcan_ble.py`](skills/kitchbot-vulcan-ble/scripts/vulcan_ble.py)
+
