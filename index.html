@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#141416" />
+  <link rel="manifest" href="./manifest.json" />
+  <title>KitchBot Vulcan — Local BLE Controller</title>
+  <style>
+    :root {
+      --bg: #141416;
+      --card: #1e1f24;
+      --card-2: #262830;
+      --border: #31343e;
+      --accent: #FFCE47;
+      --accent-dim: rgba(255, 206, 71, 0.14);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --blue: #60a5fa;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 48px;
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(20, 20, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--muted); box-shadow: 0 0 0 3px rgba(156,163,175,0.2);
+      transition: all 0.2s;
+    }
+    .brand-dot.connected { background: var(--ok); box-shadow: 0 0 0 4px rgba(52,211,153,0.25); }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand small { display: block; font-size: 11px; color: var(--muted); }
+    main { max-width: 640px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--muted); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--card-2); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #141416; border-color: var(--accent); }
+    .btn-danger { background: rgba(248,113,113,0.16); color: var(--danger); border-color: rgba(248,113,113,0.4); }
+    .btn-ok { background: rgba(52,211,153,0.16); color: var(--ok); border-color: rgba(52,211,153,0.4); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 420px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+
+    .temp-hero {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+    }
+    .temp-box {
+      background: var(--card-2); border-radius: 12px; padding: 14px; text-align: center;
+      border: 1px solid var(--border);
+    }
+    .temp-box .label { font-size: 12px; color: var(--muted); }
+    .temp-box .val { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 4px; }
+    .temp-box .val.current { color: var(--accent); }
+    .temp-box .val.target { color: var(--text); }
+    .temp-box .unit { font-size: 16px; font-weight: 600; color: var(--muted); margin-left: 2px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+      border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+    }
+    .badge.heating { background: rgba(255,206,71,0.18); color: var(--accent); border-color: rgba(255,206,71,0.45); }
+    .badge.holding { background: rgba(52,211,153,0.18); color: var(--ok); border-color: rgba(52,211,153,0.45); }
+    .badge.full { background: rgba(251,146,60,0.2); color: #fb923c; border-color: rgba(251,146,60,0.5); }
+    .badge.error { background: rgba(248,113,113,0.2); color: var(--danger); border-color: rgba(248,113,113,0.5); }
+
+    .progress-wrap { margin-top: 10px; }
+    .progress-bar {
+      height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
+    }
+    .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
+    .meta-grid {
+      display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--muted); margin-top: 10px;
+    }
+
+    input[type="number"], input[type="text"] {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px; font-size: 15px; width: 100%; outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    label.field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); flex: 1; min-width: 72px; }
+
+    .step-item {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .step-item.active-step { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .step-header { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
+    .step-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .preset-chip {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .preset-info { cursor: pointer; flex: 1; }
+    .preset-info strong { font-size: 13px; display: block; }
+    .preset-info span { font-size: 11px; color: var(--muted); }
+
+    .log-box {
+      background: #0d0e10; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; word-break: break-all;
+      color: #cbd5e1;
+    }
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: #2b2d36; color: var(--text); border: 1px solid var(--accent);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45); opacity: 0; pointer-events: none; transition: 0.2s; z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+    .checkbox-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
+    .warn-banner {
+      background: rgba(248,113,113,0.14); border: 1px solid rgba(248,113,113,0.4);
+      color: #fecaca; padding: 10px 12px; border-radius: 10px; font-size: 13px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div id="connDot" class="brand-dot"></div>
+      <div>
+        <h1>KitchBot Vulcan</h1>
+        <small id="connSub">Disconnected · Local BLE</small>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnDemo" class="btn btn-sm" title="Simulate a Vulcan device without BLE">Demo</button>
+      <button id="btnConnect" class="btn btn-primary btn-sm">Connect BLE</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="btWarn" class="warn-banner"></div>
+
+    <!-- Connection Options -->
+    <section class="card" id="connectCard">
+      <div class="card-title">
+        <span>BLE Connection</span>
+        <span id="bleCompat" style="font-weight:500;text-transform:none;"></span>
+      </div>
+      <div class="row" style="justify-content:space-between;">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkAcceptAll" />
+          Show all BLE devices (if Vulcan doesn't advertise 0x18AA)
+        </label>
+        <button id="btnRefresh" class="btn btn-sm" disabled>↻ Read State</button>
+      </div>
+    </section>
+
+    <!-- Live Telemetry & Power Controls -->
+    <section class="card">
+      <div class="card-title">
+        <span>Live Status</span>
+        <span id="statusBadge" class="badge">Offline</span>
+      </div>
+
+      <div class="temp-hero">
+        <div class="temp-box">
+          <div class="label">Current Temp</div>
+          <div class="val current"><span id="valTemp">--.-</span><span class="unit">°C</span></div>
+        </div>
+        <div class="temp-box">
+          <div class="label">Target Temp</div>
+          <div class="val target"><span id="valTarget">--.-</span><span class="unit">°C</span></div>
+        </div>
+      </div>
+
+      <div id="probeAlert" class="warn-banner" style="margin-bottom:10px;">
+        ⚠ Probe Error (F005): Temperature sensor not detected or disconnected. Re-plug probe!
+      </div>
+
+      <div class="grid-4">
+        <button class="btn btn-ok" id="btnOn" disabled>▶ On</button>
+        <button class="btn" id="btnStop" disabled>⏸ Standby</button>
+        <button class="btn" id="btnFull" disabled>🔥 Full</button>
+        <button class="btn btn-danger" id="btnOff" disabled>⏻ Off</button>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap" style="display:none;">
+        <div class="row" style="justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
+          <span id="lblStepActive">Active Schedule</span>
+          <span id="lblTick">0m / 0m</span>
+        </div>
+        <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+      </div>
+
+      <div class="meta-grid" id="metaGrid">
+        <span>FW: <strong id="metaFw">--</strong></span>
+        <span>Wi-Fi MAC: <strong id="metaMac">--</strong></span>
+        <span>Tick: <strong id="metaTick">--</strong></span>
+        <span>Tick2: <strong id="metaTick2">--</strong></span>
+      </div>
+    </section>
+
+    <!-- Quick Constant Temp -->
+    <section class="card">
+      <div class="card-title">
+        <span>Quick Temperature</span>
+        <span style="font-weight:500;text-transform:none;">0.0 – 350.0 °C</span>
+      </div>
+      <div class="row">
+        <label class="field">
+          Target (°C)
+          <input type="number" id="quickTemp" min="0.1" max="350" step="0.1" value="60.0" />
+        </label>
+        <label class="field">
+          Timer (min, 0=hold)
+          <input type="number" id="quickMin" min="0" max="43200" step="1" value="0" />
+        </label>
+        <button id="btnQuickStart" class="btn btn-primary" style="align-self:flex-end;height:40px;" disabled>Set &amp; Start</button>
+      </div>
+    </section>
+
+    <!-- Multi-Step Schedule (up to 5 steps) -->
+    <section class="card">
+      <div class="card-title">
+        <span>Multi-Step Schedule (<span id="stepCount">0</span>/5)</span>
+        <div class="row">
+          <button id="btnLoadFromDevice" class="btn btn-sm" disabled>↓ From Vulcan</button>
+          <button id="btnAddStep" class="btn btn-sm">+ Add Step</button>
+        </div>
+      </div>
+
+      <div id="stepList" class="step-list"></div>
+
+      <div class="row" style="justify-content:space-between; margin-top:12px;">
+        <span style="font-size:12px; color:var(--muted);">Total: <strong id="lblTotalTime">0 min</strong></span>
+        <div class="row">
+          <button id="btnSavePreset" class="btn btn-sm">💾 Save Preset</button>
+          <button id="btnSendSchedule" class="btn btn-primary" disabled>🚀 Send &amp; Start</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Saved Presets -->
+    <section class="card">
+      <div class="card-title">
+        <span>Saved Schedule Presets</span>
+      </div>
+      <div id="presetList" class="step-list"></div>
+    </section>
+
+    <!-- Debug Log -->
+    <section class="card">
+      <div class="card-title">
+        <span>BLE Protocol Log</span>
+        <button id="btnClearLog" class="btn btn-sm">Clear</button>
+      </div>
+      <div id="logBox" class="log-box">Ready. Click "Connect BLE" to pair with your KitchBot Vulcan.</div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // KitchBot Vulcan BLE Protocol Constants (Reverse-engineered from mod_1830)
+    // =========================================================================
+    const UUID_SERVICE   = '000018aa-0000-1000-8000-00805f9b34fb';
+    const UUID_STATUS    = '00001aaa-0000-1000-8000-00805f9b34fb'; // Read + Notify
+    const UUID_CMD       = '00001aab-0000-1000-8000-00805f9b34fb'; // Write cmd / Read SSID
+    const UUID_STEPS     = '00001aac-0000-1000-8000-00805f9b34fb'; // Read / Write 20B (5 x 4B)
+    const UUID_WIFI_MAC  = '00001aad-0000-1000-8000-00805f9b34fb'; // Read 12-char hex
+    const UUID_CONN_MODE = '00001aae-0000-1000-8000-00805f9b34fb'; // Write prod/stg/dev
+
+    const CMD_STOP       = new Uint8Array([0x80, 0x01, 0x00]);
+    const CMD_TURN_ON    = new Uint8Array([0x80, 0x01, 0x01]);
+    const CMD_FULL_POWER = new Uint8Array([0x80, 0x01, 0x02]);
+    const CMD_TURN_OFF   = new Uint8Array([0x80, 0x01, 0x03]);
+
+    const PRESETS_KEY = 'vulcan_schedule_presets_v1';
+    const DEFAULT_PRESETS = [
+      { name: 'Sous-Vide Steak (55°C · 2h)', steps: [{ temp: 55.0, time: 120 }] },
+      { name: 'Onsen Egg (63.5°C · 45m)', steps: [{ temp: 63.5, time: 45 }] },
+      { name: '2-Stage Braise (85°C 1h → 65°C 2h)', steps: [{ temp: 85.0, time: 60 }, { temp: 65.0, time: 120 }] }
+    ];
+
+    // =========================================================================
+    // State
+    // =========================================================================
+    const state = {
+      connected: false,
+      demo: false,
+      reading: false,
+      device: null,
+      server: null,
+      chars: {},
+      pollTimer: null,
+      telemetry: {
+        name: '', status: '----', sub_status: '----',
+        temperature: null, target: null,
+        wifi_online: false, system_online: false, ble_online: false,
+        tick: 0, tick2: 0, token: '0', version: '--', wifi_mac: '--', ssid: '',
+        steps: []
+      },
+      editorSteps: [{ temp: 55.0, time: 60 }]
+    };
+
+    const $ = id => document.getElementById(id);
+    const dec = new TextDecoder('utf-8');
+
+    function log(msg) {
+      const box = $('logBox');
+      const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
+      box.textContent += `\n[${ts}] ${msg}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toHex(u8) {
+      return Array.from(u8).map(b => b.toString(16).padStart(2, '0')).join(' ');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function fmtMinutes(mins) {
+      mins = Math.max(0, Math.round(mins));
+      const d = Math.floor(mins / 1440);
+      const h = Math.floor((mins % 1440) / 60);
+      const m = mins % 60;
+      const parts = [];
+      if (d) parts.push(`${d}d`);
+      if (h) parts.push(`${h}h`);
+      if (m || !parts.length) parts.push(`${m}m`);
+      return parts.join(' ');
+    }
+
+    function fmtSeconds(sec) {
+      sec = Math.max(0, Math.floor(sec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return h > 0
+        ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+        : `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // BLE Packet Encoders / Decoders
+    // =========================================================================
+    function encodeSteps(steps) {
+      const buf = new Uint8Array(20); // Always 5 steps x 4 bytes
+      const dv = new DataView(buf.buffer);
+      for (let i = 0; i < 5; i++) {
+        const s = steps[i] || { temp: 0, time: 0 };
+        const t10 = Math.max(0, Math.min(3500, Math.round((Number(s.temp) || 0) * 10)));
+        const mins = Math.max(0, Math.min(65535, Math.round(Number(s.time) || 0)));
+        dv.setUint16(i * 4, t10, true);      // little-endian temp * 10
+        dv.setUint16(i * 4 + 2, mins, true); // little-endian minutes
+      }
+      return buf;
+    }
+
+    function decodeSteps(dv) {
+      const steps = [];
+      if (dv.byteLength === 20) {
+        for (let i = 0; i < 20; i += 4) {
+          const temp = dv.getUint16(i, true) / 10;
+          const time = dv.getUint16(i + 2, true);
+          steps.push({ temp, time });
+        }
+      }
+      return steps;
+    }
+
+    function parseStatusAscii(str) {
+      const status = str.substr(0, 4);
+      const sub_status = str.substr(4, 4);
+      const temperature = parseInt(str.substr(8, 4), 10) / 10;
+      const target = parseInt(str.substr(12, 4), 10) / 10;
+      const wifiFlag = str.substr(16, 1);
+      const wifi_online = wifiFlag === '1' || wifiFlag === '3';
+      const system_online = wifiFlag === '3';
+      const ble_online = str.substr(17, 1) === '1';
+      const tick = parseInt(str.substr(18, 8), 16) || 0;
+      const token = str.substr(26, 1);
+      const version = str.length >= 30 ? `${str[27]}.${str[28]}.${str[29]}` : '--';
+      const tick2 = str.length >= 38 ? (parseInt(str.substr(30, 8), 16) || 0) : 0;
+      return { status, sub_status, temperature, target, wifi_online, system_online, ble_online, tick, token, version, tick2 };
+    }
+
+    async function writeChar(char, bytes, label) {
+      log(`TX [${label}]: ${toHex(bytes)}`);
+      if (state.demo) return;
+      if (char.writeValueWithoutResponse) {
+        try {
+          await char.writeValueWithoutResponse(bytes);
+          return;
+        } catch (e) {
+          log(`writeWithoutResponse fallback: ${e.message}`);
+        }
+      }
+      if (char.writeValueWithResponse) {
+        await char.writeValueWithResponse(bytes);
+      } else {
+        await char.writeValue(bytes);
+      }
+    }
+
+    // =========================================================================
+    // BLE Connection & Operations
+    // =========================================================================
+    async function connectBLE() {
+      if (state.connected) {
+        disconnectBLE();
+        return;
+      }
+      if (!navigator.bluetooth) {
+        showToast('Web Bluetooth not supported in this browser');
+        return;
+      }
+      try {
+        const acceptAll = $('chkAcceptAll').checked;
+        const opts = acceptAll
+          ? { acceptAllDevices: true, optionalServices: [UUID_SERVICE] }
+          : { filters: [{ services: [UUID_SERVICE] }], optionalServices: [UUID_SERVICE] };
+
+        log(`Scanning BLE (${acceptAll ? 'all devices' : 'service 0x18AA'})...`);
+        const device = await navigator.bluetooth.requestDevice(opts);
+        state.device = device;
+        state.telemetry.name = device.name || device.id;
+        device.addEventListener('gattserverdisconnected', onDisconnected);
+
+        log(`Connecting to ${state.telemetry.name}...`);
+        const server = await device.gatt.connect();
+        state.server = server;
+
+        const service = await server.getPrimaryService(UUID_SERVICE);
+        state.chars.status = await service.getCharacteristic(UUID_STATUS);
+        state.chars.cmd    = await service.getCharacteristic(UUID_CMD);
+        state.chars.steps  = await service.getCharacteristic(UUID_STEPS);
+        try { state.chars.mac = await service.getCharacteristic(UUID_WIFI_MAC); } catch {}
+
+        await state.chars.status.startNotifications();
+        state.chars.status.addEventListener('characteristicvaluechanged', onStatusNotify);
+
+        state.connected = true;
+        state.demo = false;
+        log(`Connected & subscribed to 0x1AAA notifications.`);
+        showToast(`Connected to ${state.telemetry.name}`);
+        updateUI();
+
+        await readAllState();
+        startPolling();
+      } catch (err) {
+        log(`Connect error: ${err.message}`);
+        showToast(err.message);
+      }
+    }
+
+    function disconnectBLE() {
+      stopPolling();
+      if (state.demo) {
+        state.demo = false;
+        state.connected = false;
+        log('Demo mode stopped.');
+        updateUI();
+        return;
+      }
+      if (state.device && state.device.gatt.connected) {
+        state.device.gatt.disconnect();
+      }
+      onDisconnected();
+    }
+
+    function onDisconnected() {
+      stopPolling();
+      state.connected = false;
+      state.chars = {};
+      log('BLE disconnected.');
+      updateUI();
+    }
+
+    function startPolling() {
+      stopPolling();
+      state.pollTimer = setInterval(() => {
+        if (state.connected) readAllState().catch(() => {});
+      }, 15000);
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    }
+
+    async function readAllState() {
+      if (!state.connected || state.reading) return;
+      state.reading = true;
+      try {
+        if (state.demo) {
+          if (state.telemetry.status === '0002') {
+            state.telemetry.tick += 5;
+            const diff = state.telemetry.target - state.telemetry.temperature;
+            state.telemetry.temperature = Math.round((state.telemetry.temperature + Math.sign(diff) * Math.min(Math.abs(diff), 0.4)) * 10) / 10;
+            state.telemetry.sub_status = Math.abs(diff) < 0.5 ? '0002' : '0001';
+          }
+          updateUI();
+          return;
+        }
+        const dvStatus = await state.chars.status.readValue();
+        const rawStatus = dec.decode(dvStatus);
+        log(`RX [1AAA]: "${rawStatus}"`);
+        Object.assign(state.telemetry, parseStatusAscii(rawStatus));
+
+        try {
+          const dvSsid = await state.chars.cmd.readValue();
+          state.telemetry.ssid = dec.decode(dvSsid);
+        } catch {}
+
+        if (state.chars.mac) {
+          try {
+            const dvMac = await state.chars.mac.readValue();
+            const m = dec.decode(dvMac).trim();
+            if (m.length >= 12) {
+              state.telemetry.wifi_mac = m.match(/.{1,2}/g).slice(0, 6).join(':');
+            }
+          } catch {}
+        }
+
+        const dvSteps = await state.chars.steps.readValue();
+        state.telemetry.steps = decodeSteps(dvSteps);
+        log(`RX [1AAC]: ${toHex(new Uint8Array(dvSteps.buffer))}`);
+
+        updateUI();
+      } catch (err) {
+        log(`Read error: ${err.message}`);
+      } finally {
+        state.reading = false;
+      }
+    }
+
+    function onStatusNotify(event) {
+      const dv = event.target.value;
+      const u8 = new Uint8Array(dv.buffer);
+      // Full 38-byte ASCII status packet (starts with '0' or 'F')
+      if (u8.length >= 38 && (u8[0] === 0x30 || u8[0] === 0x46)) {
+        const raw = dec.decode(u8);
+        log(`NOTIFY [1AAA] full="${raw}"`);
+        Object.assign(state.telemetry, parseStatusAscii(raw));
+        updateUI();
+        return;
+      }
+      const type = u8[0];
+      const payload = dec.decode(u8.slice(2));
+      log(`NOTIFY [1AAA] type=0x${type.toString(16).padStart(2, '0')} payload="${payload}"`);
+
+      if (type === 0x01) {
+        readAllState();
+      } else if (type === 0x02) {
+        const t = parseInt(payload.substr(0, 4), 10) / 10;
+        if (!Number.isNaN(t)) { state.telemetry.temperature = t; updateUI(); }
+      } else if (type === 0x03) {
+        const t = parseInt(payload.substr(0, 4), 10) / 10;
+        if (!Number.isNaN(t)) { state.telemetry.target = t; updateUI(); }
+      }
+    }
+
+    async function sendPowerCmd(bytes, name, demoStatus, demoSub) {
+      if (!state.connected) return;
+      try {
+        await writeChar(state.chars.cmd, bytes, `1AAB ${name}`);
+        if (state.demo) {
+          state.telemetry.status = demoStatus;
+          if (demoSub) state.telemetry.sub_status = demoSub;
+        }
+        showToast(`Sent: ${name}`);
+        setTimeout(() => readAllState(), 400);
+      } catch (e) {
+        log(`Command ${name} failed: ${e.message}`);
+        showToast(`Error: ${e.message}`);
+      }
+    }
+
+    async function sendStepsAndStart(steps, source = 'Schedule') {
+      if (!state.connected) return;
+      if (!steps.length) { showToast('Add at least 1 step first'); return; }
+      const badIdx = steps.findIndex(s => Number.isNaN(Number(s.temp)) || Number(s.temp) < 0.1 || Number(s.temp) > 350);
+      if (badIdx !== -1) {
+        showToast(`Step ${badIdx + 1}: temperature must be between 0.1°C and 350.0°C`);
+        log(`[${source}] Blocked: Step ${badIdx + 1} temp (${steps[badIdx].temp}) must be >= 0.1°C.`);
+        return;
+      }
+      const valid = steps.slice(0, 5);
+
+      const payload = encodeSteps(valid);
+      log(`[${source}] Sending ${valid.length} step(s): ${valid.map((s,i)=>`#${i+1} ${s.temp}°C/${s.time}m`).join(' -> ')}`);
+      try {
+        // Exit Full Power / running state cleanly before writing new schedule
+        if (state.telemetry.status === '0003' || state.telemetry.sub_status === '0003') {
+          await writeChar(state.chars.cmd, CMD_STOP, '1AAB STOP (exit full power)');
+          await new Promise(r => setTimeout(r, 300));
+        }
+        await writeChar(state.chars.steps, payload, '1AAC STEPS');
+        await writeChar(state.chars.cmd, CMD_TURN_ON, '1AAB TURN_ON');
+        if (state.demo) {
+          state.telemetry.steps = decodeSteps(new DataView(payload.buffer));
+          state.telemetry.target = valid[0].temp;
+          state.telemetry.status = '0002';
+          state.telemetry.sub_status = '0001';
+          state.telemetry.tick = 0;
+        }
+        showToast(`Started ${valid.length}-step schedule`);
+        setTimeout(() => readAllState(), 500);
+      } catch (e) {
+        log(`Send schedule failed: ${e.message}`);
+        showToast(`Error: ${e.message}`);
+      }
+    }
+
+    // =========================================================================
+    // UI Rendering
+    // =========================================================================
+    function getStatusInfo(status, sub) {
+      if (!state.connected) return { text: 'Disconnected', cls: '' };
+      if (status === '0000') return { text: 'Off (已關機)', cls: '' };
+      if (status === '0001') return { text: 'Standby (休眠中)', cls: '' };
+      if (status === '0002') {
+        if (sub === '0001') return { text: 'Heating (加熱中)', cls: 'heating' };
+        if (sub === '0002') return { text: 'Holding (保溫中)', cls: 'holding' };
+        if (sub === '0003') return { text: 'Done / Keep-Warm (已完成)', cls: 'holding' };
+        return { text: 'Running', cls: 'heating' };
+      }
+      if (status === '0003') return { text: 'Full Power (全功率)', cls: 'full' };
+      if (status === 'F005') return { text: 'Probe Error (F005)', cls: 'error' };
+      return { text: `Status ${status}`, cls: '' };
+    }
+
+    function updateUI() {
+      const c = state.connected;
+      $('connDot').classList.toggle('connected', c);
+      $('connSub').textContent = c
+        ? `${state.demo ? '[DEMO] ' : ''}${state.telemetry.name || 'Vulcan'} · Connected`
+        : 'Disconnected · Local BLE';
+      $('btnConnect').textContent = c ? 'Disconnect' : 'Connect BLE';
+      $('btnConnect').classList.toggle('btn-danger', c);
+      $('btnConnect').classList.toggle('btn-primary', !c);
+
+      ['btnRefresh','btnOn','btnStop','btnFull','btnOff','btnQuickStart','btnSendSchedule','btnLoadFromDevice']
+        .forEach(id => { $(id).disabled = !c; });
+
+      const t = state.telemetry;
+      $('valTemp').textContent = (c && t.temperature != null && !Number.isNaN(t.temperature)) ? t.temperature.toFixed(1) : '--.-';
+      $('valTarget').textContent = (c && t.target != null && !Number.isNaN(t.target)) ? t.target.toFixed(1) : '--.-';
+
+      const info = getStatusInfo(t.status, t.sub_status);
+      const badge = $('statusBadge');
+      badge.textContent = info.text;
+      badge.className = `badge ${info.cls}`;
+
+      $('probeAlert').style.display = (c && t.status === 'F005') ? 'block' : 'none';
+      $('metaFw').textContent = c ? (t.version || '--') : '--';
+      $('metaMac').textContent = c ? (t.wifi_mac || '--') : '--';
+      $('metaTick').textContent = c ? `${fmtSeconds(t.tick)} (${t.tick}s)` : '--';
+      $('metaTick2').textContent = c ? (t.tick2 > 0 ? `${fmtSeconds(t.tick2)} (${t.tick2}s)` : '0 (preheating)') : '--';
+
+      // Progress bar for active timed steps (matches mod_1845: countdown starts only after target reached, when tick2 > 0)
+      const activeSteps = (t.steps || []).filter(s => s.time > 0);
+      const totalSec = activeSteps.reduce((acc, s) => acc + s.time * 60, 0);
+      if (c && totalSec > 0 && (t.status === '0002' || t.tick > 0)) {
+        $('progressWrap').style.display = 'block';
+        if (t.tick2 === 0) {
+          $('progressFill').style.width = '0%';
+          $('lblStepActive').textContent = `Preheating → ${activeSteps[0].temp.toFixed(1)}°C (timer starts at target)`;
+          $('lblTick').textContent = `Elapsed ${fmtSeconds(t.tick)} · Target ${fmtMinutes(totalSec / 60)}`;
+        } else {
+          const cookElapsed = Math.max(0, t.tick - t.tick2);
+          const remaining = Math.max(0, totalSec - cookElapsed);
+          const pct = Math.min(100, (cookElapsed / totalSec) * 100);
+          $('progressFill').style.width = `${pct.toFixed(1)}%`;
+          $('lblTick').textContent = `Remaining ${fmtSeconds(remaining)} / ${fmtMinutes(totalSec / 60)}`;
+          let acc = 0, curIdx = activeSteps.length - 1;
+          for (let i = 0; i < activeSteps.length; i++) {
+            acc += activeSteps[i].time * 60;
+            if (cookElapsed < acc) { curIdx = i; break; }
+          }
+          $('lblStepActive').textContent = `Step ${curIdx + 1}/${activeSteps.length} · ${activeSteps[curIdx].temp.toFixed(1)}°C`;
+        }
+      } else {
+        $('progressWrap').style.display = 'none';
+      }
+    }
+
+    function renderEditor() {
+      const list = $('stepList');
+      list.innerHTML = '';
+      $('stepCount').textContent = state.editorSteps.length;
+      $('btnAddStep').disabled = state.editorSteps.length >= 5;
+
+      let totalMins = 0;
+      state.editorSteps.forEach((step, idx) => {
+        totalMins += Number(step.time) || 0;
+        const hrs = Math.floor((step.time || 0) / 60);
+        const mins = (step.time || 0) % 60;
+
+        const el = document.createElement('div');
+        el.className = 'step-item';
+        el.innerHTML = `
+          <div class="step-header">
+            <span>Step ${idx + 1}</span>
+            <div class="row">
+              ${idx > 0 ? `<button class="btn btn-sm" data-act="up" data-i="${idx}">↑</button>` : ''}
+              ${idx < state.editorSteps.length - 1 ? `<button class="btn btn-sm" data-act="down" data-i="${idx}">↓</button>` : ''}
+              <button class="btn btn-sm btn-danger" data-act="del" data-i="${idx}">✕</button>
+            </div>
+          </div>
+          <div class="row">
+            <label class="field">
+              Temp (°C)
+              <input type="number" min="0.1" max="350" step="0.1" value="${step.temp}" data-field="temp" data-i="${idx}" />
+            </label>
+            <label class="field">
+              Hours
+              <input type="number" min="0" max="720" step="1" value="${hrs}" data-field="hrs" data-i="${idx}" />
+            </label>
+            <label class="field">
+              Minutes
+              <input type="number" min="0" max="59" step="1" value="${mins}" data-field="mins" data-i="${idx}" />
+            </label>
+          </div>
+        `;
+        list.appendChild(el);
+      });
+
+      $('lblTotalTime').textContent = fmtMinutes(totalMins);
+
+      list.querySelectorAll('input').forEach(inp => {
+        const syncVal = e => {
+          const i = Number(e.target.dataset.i);
+          const f = e.target.dataset.field;
+          const v = parseFloat(e.target.value) || 0;
+          if (f === 'temp') {
+            state.editorSteps[i].temp = Math.max(0.1, Math.min(350, Math.round(v * 10) / 10));
+            if (e.type === 'change' && v < 0.1) e.target.value = '0.1';
+          } else {
+            const curH = Math.floor((state.editorSteps[i].time || 0) / 60);
+            const curM = (state.editorSteps[i].time || 0) % 60;
+            const newH = f === 'hrs' ? Math.max(0, Math.floor(v)) : curH;
+            const newM = f === 'mins' ? Math.max(0, Math.min(59, Math.floor(v))) : curM;
+            state.editorSteps[i].time = Math.min(65535, newH * 60 + newM);
+          }
+          const tot = state.editorSteps.reduce((a, s) => a + (Number(s.time) || 0), 0);
+          $('lblTotalTime').textContent = fmtMinutes(tot);
+        };
+        inp.addEventListener('input', syncVal);
+        inp.addEventListener('change', syncVal);
+      });
+
+      list.querySelectorAll('button[data-act]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.i);
+          const act = btn.dataset.act;
+          if (act === 'del') state.editorSteps.splice(i, 1);
+          if (act === 'up' && i > 0) [state.editorSteps[i-1], state.editorSteps[i]] = [state.editorSteps[i], state.editorSteps[i-1]];
+          if (act === 'down' && i < state.editorSteps.length - 1) [state.editorSteps[i+1], state.editorSteps[i]] = [state.editorSteps[i], state.editorSteps[i+1]];
+          renderEditor();
+        });
+      });
+    }
+
+    // =========================================================================
+    // Local Presets
+    // =========================================================================
+    function getPresets() {
+      try {
+        const raw = localStorage.getItem(PRESETS_KEY);
+        return raw ? JSON.parse(raw) : DEFAULT_PRESETS;
+      } catch { return DEFAULT_PRESETS; }
+    }
+
+    function savePresets(arr) {
+      localStorage.setItem(PRESETS_KEY, JSON.stringify(arr));
+      renderPresets();
+    }
+
+    function renderPresets() {
+      const list = $('presetList');
+      const presets = getPresets();
+      list.innerHTML = '';
+      presets.forEach((p, idx) => {
+        const summary = p.steps.map(s => `${s.temp}°C (${fmtMinutes(s.time)})`).join(' → ');
+        const el = document.createElement('div');
+        el.className = 'preset-chip';
+        el.innerHTML = `
+          <div class="preset-info" data-i="${idx}">
+            <strong>${p.name}</strong>
+            <span>${summary}</span>
+          </div>
+          <button class="btn btn-sm" data-load="${idx}">Load</button>
+          <button class="btn btn-sm btn-danger" data-del="${idx}">✕</button>
+        `;
+        list.appendChild(el);
+      });
+
+      list.querySelectorAll('[data-load], .preset-info').forEach(el => {
+        el.addEventListener('click', () => {
+          const i = Number(el.dataset.load ?? el.dataset.i);
+          state.editorSteps = getPresets()[i].steps.map(s => ({ ...s }));
+          renderEditor();
+          showToast(`Loaded "${getPresets()[i].name}"`);
+        });
+      });
+
+      list.querySelectorAll('[data-del]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const arr = getPresets();
+          arr.splice(Number(btn.dataset.del), 1);
+          savePresets(arr);
+        });
+      });
+    }
+
+    // =========================================================================
+    // Event Wiring
+    // =========================================================================
+    $('btnConnect').addEventListener('click', connectBLE);
+    $('btnRefresh').addEventListener('click', readAllState);
+    $('btnOn').addEventListener('click', () => sendPowerCmd(CMD_TURN_ON, 'TURN_ON', '0002', '0001'));
+    $('btnStop').addEventListener('click', () => sendPowerCmd(CMD_STOP, 'STOP', '0001', '0000'));
+    $('btnFull').addEventListener('click', () => sendPowerCmd(CMD_FULL_POWER, 'FULL_POWER', '0003', '0003'));
+    $('btnOff').addEventListener('click', () => sendPowerCmd(CMD_TURN_OFF, 'TURN_OFF', '0000', '0000'));
+
+    function readEditorStepsFromDOM() {
+      const items = $('stepList').querySelectorAll('.step-item');
+      const steps = [];
+      items.forEach(el => {
+        const tempInp = el.querySelector('input[data-field="temp"]');
+        const rawT = parseFloat(tempInp.value);
+        const t = Number.isNaN(rawT) ? 0.1 : Math.max(0.1, Math.min(350, Math.round(rawT * 10) / 10));
+        if (Number.isNaN(rawT) || rawT < 0.1) tempInp.value = t.toFixed(1);
+        const h = Math.max(0, Math.floor(parseFloat(el.querySelector('input[data-field="hrs"]').value) || 0));
+        const m = Math.max(0, Math.min(59, Math.floor(parseFloat(el.querySelector('input[data-field="mins"]').value) || 0)));
+        steps.push({
+          temp: t,
+          time: Math.min(65535, h * 60 + m)
+        });
+      });
+      state.editorSteps = steps;
+      return steps;
+    }
+
+    $('btnQuickStart').addEventListener('click', () => {
+      const temp = parseFloat($('quickTemp').value);
+      const time = Math.max(0, Math.round(parseFloat($('quickMin').value) || 0));
+      if (Number.isNaN(temp) || temp <= 0 || temp > 350) {
+        showToast('Enter a valid temperature (0.1 – 350.0 °C)');
+        return;
+      }
+      sendStepsAndStart([{ temp, time }], 'QuickTemp');
+    });
+
+    $('btnAddStep').addEventListener('click', () => {
+      if (state.editorSteps.length >= 5) return;
+      readEditorStepsFromDOM();
+      const last = state.editorSteps[state.editorSteps.length - 1];
+      state.editorSteps.push({ temp: last ? last.temp : 60.0, time: 60 });
+      renderEditor();
+    });
+
+    $('btnSendSchedule').addEventListener('click', () => {
+      const steps = readEditorStepsFromDOM();
+      sendStepsAndStart(steps, 'MultiStep');
+    });
+
+    $('btnLoadFromDevice').addEventListener('click', () => {
+      const active = (state.telemetry.steps || []).filter(s => s.temp > 0);
+      if (!active.length) { showToast('No steps currently stored on Vulcan'); return; }
+      state.editorSteps = active.map(s => ({ ...s }));
+      renderEditor();
+      showToast(`Loaded ${active.length} step(s) from Vulcan`);
+    });
+
+    $('btnSavePreset').addEventListener('click', () => {
+      if (!state.editorSteps.length) { showToast('Add at least 1 step first'); return; }
+      const name = prompt('Preset name:', `Custom (${state.editorSteps[0].temp}°C)`);
+      if (!name) return;
+      const arr = getPresets();
+      arr.unshift({ name: name.trim(), steps: state.editorSteps.map(s => ({ ...s })) });
+      savePresets(arr);
+      showToast('Preset saved');
+    });
+
+    $('btnClearLog').addEventListener('click', () => { $('logBox').textContent = 'Log cleared.'; });
+
+    $('btnDemo').addEventListener('click', () => {
+      if (state.connected && !state.demo) { showToast('Disconnect real BLE first'); return; }
+      if (state.demo) { disconnectBLE(); return; }
+      state.demo = true;
+      state.connected = true;
+      state.telemetry = {
+        name: 'Vulcan-Demo', status: '0002', sub_status: '0001',
+        temperature: 48.2, target: 55.0,
+        wifi_online: false, system_online: false, ble_online: true,
+        tick: 420, tick2: 0, token: '0', version: '1.2.3', wifi_mac: 'AA:BB:CC:DD:EE:FF', ssid: '',
+        steps: [{ temp: 55.0, time: 60 }, { temp: 65.0, time: 30 }, { temp: 0, time: 0 }, { temp: 0, time: 0 }, { temp: 0, time: 0 }]
+      };
+      log('Demo mode started (simulated Vulcan telemetry).');
+      updateUI();
+      startPolling();
+    });
+
+    // Init compatibility check
+    if (!navigator.bluetooth) {
+      $('btWarn').style.display = 'block';
+      $('btWarn').textContent = 'Web Bluetooth is unavailable here. Use Chrome/Edge on Desktop or Android over HTTPS or http://localhost (Demo mode still works).';
+      $('bleCompat').textContent = 'Unavailable';
+    } else if (!window.isSecureContext) {
+      $('btWarn').style.display = 'block';
+      $('btWarn').textContent = 'Web Bluetooth requires a secure context (HTTPS or http://localhost).';
+      $('bleCompat').textContent = 'Needs HTTPS/localhost';
+    } else {
+      $('bleCompat').textContent = 'Web Bluetooth Ready';
+    }
+
+    renderEditor();
+    renderPresets();
+    updateUI();
+
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
