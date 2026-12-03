@@ -2,6 +2,9 @@
 
 A lightweight, 100% static **Web Bluetooth PWA** for controlling the **KitchBot Vulcan** smart temperature controller directly over Bluetooth Low Energy (BLE) — no account, no cloud server, and no app installation required.
 
+- **Live Web App**: https://tonyshare1.github.io/kitchbot-vulcan-ble/
+- **Product Reference Video**: https://www.youtube.com/watch?v=KT8-vZgr5Fg
+
 ## Features
 - **Direct Local BLE Control**: Connects directly to the Vulcan GATT service (`000018AA-0000-1000-8000-00805F9B34FB`).
 - **Live Telemetry**: Real-time current temperature, target temperature, status (`Off`, `Standby`, `Heating`, `Holding`, `Done / Keep-Warm`, `Full Power`, `Probe Error F005`), elapsed/remaining timer, firmware version, and Wi-Fi MAC.
