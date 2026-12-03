@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vulcan-ble-v1';
+const CACHE_NAME = 'vulcan-ble-v2';
 const ASSETS = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', event => {

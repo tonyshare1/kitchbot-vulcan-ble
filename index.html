@@ -39,15 +39,15 @@
       padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-dot {
-      width: 12px; height: 12px; border-radius: 50%;
+      width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0;
       background: var(--muted); box-shadow: 0 0 0 3px rgba(156,163,175,0.2);
       transition: all 0.2s;
     }
     .brand-dot.connected { background: var(--ok); box-shadow: 0 0 0 4px rgba(52,211,153,0.25); }
     .brand h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0.3px; }
-    .brand small { display: block; font-size: 11px; color: var(--muted); }
+    .brand small { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     main { max-width: 640px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--card);
@@ -57,7 +57,7 @@
     }
     .card-title {
       font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
-      color: var(--muted); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between;
+      color: var(--muted); margin: 0 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
     }
     .btn {
       appearance: none; border: 1px solid var(--border); background: var(--card-2); color: var(--text);
@@ -70,14 +70,11 @@
     .btn-danger { background: rgba(248,113,113,0.16); color: var(--danger); border-color: rgba(248,113,113,0.4); }
     .btn-ok { background: rgba(52,211,153,0.16); color: var(--ok); border-color: rgba(52,211,153,0.4); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
-    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     @media (max-width: 420px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
 
-    .temp-hero {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
-    }
+    .temp-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
     .temp-box {
       background: var(--card-2); border-radius: 12px; padding: 14px; text-align: center;
       border: 1px solid var(--border);
@@ -99,13 +96,9 @@
     .badge.error { background: rgba(248,113,113,0.2); color: var(--danger); border-color: rgba(248,113,113,0.5); }
 
     .progress-wrap { margin-top: 10px; }
-    .progress-bar {
-      height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border);
-    }
+    .progress-bar { height: 8px; background: var(--card-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s; }
-    .meta-grid {
-      display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--muted); margin-top: 10px;
-    }
+    .meta-grid { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; color: var(--muted); margin-top: 10px; }
 
     input[type="number"], input[type="text"] {
       background: var(--bg); color: var(--text); border: 1px solid var(--border);
@@ -118,7 +111,6 @@
       background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
     }
-    .step-item.active-step { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .step-header { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; }
     .step-list { display: flex; flex-direction: column; gap: 8px; }
 
@@ -141,6 +133,7 @@
       background: #2b2d36; color: var(--text); border: 1px solid var(--accent);
       padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45); opacity: 0; pointer-events: none; transition: 0.2s; z-index: 50;
+      max-width: 90vw; text-align: center;
     }
     .toast.show { opacity: 1; }
     .checkbox-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; }
@@ -156,133 +149,126 @@
       <div id="connDot" class="brand-dot"></div>
       <div>
         <h1>KitchBot Vulcan</h1>
-        <small id="connSub">Disconnected · Local BLE</small>
+        <small id="connSub"></small>
       </div>
     </div>
     <div class="row">
-      <button id="btnDemo" class="btn btn-sm" title="Simulate a Vulcan device without BLE">Demo</button>
-      <button id="btnConnect" class="btn btn-primary btn-sm">Connect BLE</button>
+      <button id="btnLang" class="btn btn-sm" title="Switch language / 切換語言">EN</button>
+      <button id="btnDemo" class="btn btn-sm" data-i18n="demo">Demo</button>
+      <button id="btnConnect" class="btn btn-primary btn-sm"></button>
     </div>
   </header>
 
   <main>
     <div id="btWarn" class="warn-banner"></div>
 
-    <!-- Connection Options -->
     <section class="card" id="connectCard">
       <div class="card-title">
-        <span>BLE Connection</span>
+        <span data-i18n="bleConnection">BLE Connection</span>
         <span id="bleCompat" style="font-weight:500;text-transform:none;"></span>
       </div>
       <div class="row" style="justify-content:space-between;">
         <label class="checkbox-label">
           <input type="checkbox" id="chkAcceptAll" />
-          Show all BLE devices (if Vulcan doesn't advertise 0x18AA)
+          <span data-i18n="showAllDevices">Show all BLE devices (if Vulcan doesn't advertise 0x18AA)</span>
         </label>
-        <button id="btnRefresh" class="btn btn-sm" disabled>↻ Read State</button>
+        <button id="btnRefresh" class="btn btn-sm" disabled data-i18n="readState">↻ Read State</button>
       </div>
     </section>
 
-    <!-- Live Telemetry & Power Controls -->
     <section class="card">
       <div class="card-title">
-        <span>Live Status</span>
-        <span id="statusBadge" class="badge">Offline</span>
+        <span data-i18n="liveStatus">Live Status</span>
+        <span id="statusBadge" class="badge"></span>
       </div>
 
       <div class="temp-hero">
         <div class="temp-box">
-          <div class="label">Current Temp</div>
+          <div class="label" data-i18n="currentTemp">Current Temp</div>
           <div class="val current"><span id="valTemp">--.-</span><span class="unit">°C</span></div>
         </div>
         <div class="temp-box">
-          <div class="label">Target Temp</div>
+          <div class="label" data-i18n="targetTemp">Target Temp</div>
           <div class="val target"><span id="valTarget">--.-</span><span class="unit">°C</span></div>
         </div>
       </div>
 
-      <div id="probeAlert" class="warn-banner" style="margin-bottom:10px;">
-        ⚠ Probe Error (F005): Temperature sensor not detected or disconnected. Re-plug probe!
-      </div>
+      <div id="probeAlert" class="warn-banner" style="margin-bottom:10px;" data-i18n="probeAlert"></div>
 
       <div class="grid-4">
-        <button class="btn btn-ok" id="btnOn" disabled>▶ On</button>
-        <button class="btn" id="btnStop" disabled>⏸ Standby</button>
-        <button class="btn" id="btnFull" disabled>🔥 Full</button>
-        <button class="btn btn-danger" id="btnOff" disabled>⏻ Off</button>
+        <button class="btn btn-ok" id="btnOn" disabled data-i18n="btnOn">▶ On</button>
+        <button class="btn" id="btnStop" disabled data-i18n="btnStandby">⏸ Standby</button>
+        <button class="btn" id="btnFull" disabled data-i18n="btnFull">🔥 Full</button>
+        <button class="btn btn-danger" id="btnOff" disabled data-i18n="btnOff">⏻ Off</button>
       </div>
 
       <div class="progress-wrap" id="progressWrap" style="display:none;">
         <div class="row" style="justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px;">
-          <span id="lblStepActive">Active Schedule</span>
-          <span id="lblTick">0m / 0m</span>
+          <span id="lblStepActive"></span>
+          <span id="lblTick"></span>
         </div>
         <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
       </div>
 
       <div class="meta-grid" id="metaGrid">
-        <span>FW: <strong id="metaFw">--</strong></span>
-        <span>Wi-Fi MAC: <strong id="metaMac">--</strong></span>
+        <span><span data-i18n="metaFw">FW</span>: <strong id="metaFw">--</strong></span>
+        <span><span data-i18n="metaMac">Wi-Fi MAC</span>: <strong id="metaMac">--</strong></span>
         <span>Tick: <strong id="metaTick">--</strong></span>
         <span>Tick2: <strong id="metaTick2">--</strong></span>
       </div>
     </section>
 
-    <!-- Quick Constant Temp -->
     <section class="card">
       <div class="card-title">
-        <span>Quick Temperature</span>
-        <span style="font-weight:500;text-transform:none;">0.0 – 350.0 °C</span>
+        <span data-i18n="quickTempTitle">Quick Temperature</span>
+        <span style="font-weight:500;text-transform:none;">0.1 – 350.0 °C</span>
       </div>
       <div class="row">
         <label class="field">
-          Target (°C)
+          <span data-i18n="targetC">Target (°C)</span>
           <input type="number" id="quickTemp" min="0.1" max="350" step="0.1" value="60.0" />
         </label>
         <label class="field">
-          Timer (min, 0=hold)
+          <span data-i18n="timerMinHold">Timer (min, 0=hold)</span>
           <input type="number" id="quickMin" min="0" max="43200" step="1" value="0" />
         </label>
-        <button id="btnQuickStart" class="btn btn-primary" style="align-self:flex-end;height:40px;" disabled>Set &amp; Start</button>
+        <button id="btnQuickStart" class="btn btn-primary" style="align-self:flex-end;height:40px;" disabled data-i18n="setAndStart">Set &amp; Start</button>
       </div>
     </section>
 
-    <!-- Multi-Step Schedule (up to 5 steps) -->
     <section class="card">
       <div class="card-title">
-        <span>Multi-Step Schedule (<span id="stepCount">0</span>/5)</span>
+        <span><span data-i18n="multiStepTitle">Multi-Step Schedule</span> (<span id="stepCount">0</span>/5)</span>
         <div class="row">
-          <button id="btnLoadFromDevice" class="btn btn-sm" disabled>↓ From Vulcan</button>
-          <button id="btnAddStep" class="btn btn-sm">+ Add Step</button>
+          <button id="btnLoadFromDevice" class="btn btn-sm" disabled data-i18n="fromVulcan">↓ From Vulcan</button>
+          <button id="btnAddStep" class="btn btn-sm" data-i18n="addStep">+ Add Step</button>
         </div>
       </div>
 
       <div id="stepList" class="step-list"></div>
 
       <div class="row" style="justify-content:space-between; margin-top:12px;">
-        <span style="font-size:12px; color:var(--muted);">Total: <strong id="lblTotalTime">0 min</strong></span>
+        <span style="font-size:12px; color:var(--muted);"><span data-i18n="totalLabel">Total</span>: <strong id="lblTotalTime">0m</strong></span>
         <div class="row">
-          <button id="btnSavePreset" class="btn btn-sm">💾 Save Preset</button>
-          <button id="btnSendSchedule" class="btn btn-primary" disabled>🚀 Send &amp; Start</button>
+          <button id="btnSavePreset" class="btn btn-sm" data-i18n="savePreset">💾 Save Preset</button>
+          <button id="btnSendSchedule" class="btn btn-primary" disabled data-i18n="sendAndStart">🚀 Send &amp; Start</button>
         </div>
       </div>
     </section>
 
-    <!-- Saved Presets -->
     <section class="card">
       <div class="card-title">
-        <span>Saved Schedule Presets</span>
+        <span data-i18n="savedPresetsTitle">Saved Schedule Presets</span>
       </div>
       <div id="presetList" class="step-list"></div>
     </section>
 
-    <!-- Debug Log -->
     <section class="card">
       <div class="card-title">
-        <span>BLE Protocol Log</span>
-        <button id="btnClearLog" class="btn btn-sm">Clear</button>
+        <span data-i18n="bleLogTitle">BLE Protocol Log</span>
+        <button id="btnClearLog" class="btn btn-sm" data-i18n="clear">Clear</button>
       </div>
-      <div id="logBox" class="log-box">Ready. Click "Connect BLE" to pair with your KitchBot Vulcan.</div>
+      <div id="logBox" class="log-box"></div>
     </section>
   </main>
 
@@ -290,14 +276,216 @@
 
   <script>
     // =========================================================================
-    // KitchBot Vulcan BLE Protocol Constants (Reverse-engineered from mod_1830)
+    // i18n Dictionary (zh-TW + en; add more locales easily here)
+    // =========================================================================
+    const LANG_KEY = 'vulcan_lang_v1';
+    const I18N = {
+      'zh-TW': {
+        pageTitle: 'KitchBot Vulcan — 本機藍牙控制器',
+        langBtn: 'EN',
+        demo: '模擬',
+        connectBle: '連接藍牙',
+        disconnect: '中斷連線',
+        disconnectedSub: '未連線 · 本機藍牙',
+        connectedSub: '{prefix}{name} · 已連線',
+        bleConnection: '藍牙連線',
+        showAllDevices: '顯示所有藍牙裝置（若未搜尋到 0x18AA）',
+        readState: '↻ 讀取狀態',
+        liveStatus: '即時狀態',
+        currentTemp: '目前溫度',
+        targetTemp: '目標溫度',
+        probeAlert: '⚠ 感測線錯誤 (F005)：偵測不到溫度探針，請重新插緊感測線！',
+        btnOn: '▶ 開機',
+        btnStandby: '⏸ 休眠',
+        btnFull: '🔥 全功率',
+        btnOff: '⏻ 關機',
+        metaFw: '韌體',
+        metaMac: 'Wi-Fi MAC',
+        preheatingTag: '0 (預熱中)',
+        quickTempTitle: '快速定溫',
+        targetC: '目標溫度 (°C)',
+        timerMinHold: '計時（分，0=持續保溫）',
+        setAndStart: '設定並啟動',
+        multiStepTitle: '多段溫度排程',
+        fromVulcan: '↓ 從裝置讀取',
+        addStep: '+ 新增步驟',
+        totalLabel: '總時間',
+        savePreset: '💾 儲存預設',
+        sendAndStart: '🚀 傳送並啟動',
+        savedPresetsTitle: '已儲存排程預設',
+        bleLogTitle: 'BLE 通訊紀錄',
+        clear: '清除',
+        stepN: '步驟 {n}',
+        tempC: '溫度 (°C)',
+        hours: '小時',
+        minutes: '分鐘',
+        load: '載入',
+        stDisconnected: '未連線',
+        stOff: '已關機',
+        stStandby: '休眠中',
+        stHeating: '加熱中',
+        stHolding: '保溫中',
+        stDone: '已完成（保溫）',
+        stRunning: '運作中',
+        stFull: '全功率',
+        stProbeErr: '感測線錯誤 (F005)',
+        stOther: '狀態 {s}',
+        preheatProgress: '預熱中 → {temp}°C（達標後開始計時）',
+        elapsedTarget: '已進行 {elapsed} · 目標 {target}',
+        remainingOf: '剩餘 {rem} / {total}',
+        stepActive: '步驟 {cur}/{len} · {temp}°C',
+        btReady: 'Web Bluetooth 就緒',
+        btUnavailable: '不支援',
+        btNeedsHttps: '需要 HTTPS / localhost',
+        btUnavailableWarn: '此瀏覽器不支援 Web Bluetooth。請在電腦或 Android 上使用 Chrome/Edge 並透過 HTTPS 或 http://localhost 開啟（模擬模式仍可使用）。',
+        btHttpsWarn: 'Web Bluetooth 僅能在安全環境（HTTPS 或 http://localhost）下運作。',
+        logInit: '已就緒。點擊「連接藍牙」與 KitchBot Vulcan 配對。',
+        logCleared: '紀錄已清除。',
+        toastNoBt: '此瀏覽器不支援 Web Bluetooth',
+        toastConnected: '已連線至 {name}',
+        toastSent: '已送出：{cmd}',
+        toastAddStep: '請先新增至少 1 個步驟',
+        toastBadStepTemp: '步驟 {n}：溫度必須介於 0.1°C 與 350.0°C 之間',
+        toastBadTemp: '請輸入有效溫度（0.1 – 350.0 °C）',
+        toastStarted: '已啟動 {n} 段排程',
+        toastNoDeviceSteps: '裝置上目前沒有已儲存的步驟',
+        toastLoadedDevice: '已從 Vulcan 載入 {n} 個步驟',
+        toastLoadedPreset: '已載入「{name}」',
+        toastSavedPreset: '已儲存預設',
+        toastDisconnectFirst: '請先中斷真實藍牙連線',
+        promptPresetName: '預設名稱：',
+        defaultCustomName: '自訂 ({temp}°C)',
+        dUnit: '天', hUnit: '時', mUnit: '分',
+        defaultPresets: [
+          { name: '舒肥牛排 (55°C · 2小時)', steps: [{ temp: 55.0, time: 120 }] },
+          { name: '溫泉蛋 (63.5°C · 45分)', steps: [{ temp: 63.5, time: 45 }] },
+          { name: '兩段燉煮 (85°C 1時 → 65°C 2時)', steps: [{ temp: 85.0, time: 60 }, { temp: 65.0, time: 120 }] }
+        ]
+      },
+      'en': {
+        pageTitle: 'KitchBot Vulcan — Local BLE Controller',
+        langBtn: '繁中',
+        demo: 'Demo',
+        connectBle: 'Connect BLE',
+        disconnect: 'Disconnect',
+        disconnectedSub: 'Disconnected · Local BLE',
+        connectedSub: '{prefix}{name} · Connected',
+        bleConnection: 'BLE Connection',
+        showAllDevices: "Show all BLE devices (if Vulcan doesn't advertise 0x18AA)",
+        readState: '↻ Read State',
+        liveStatus: 'Live Status',
+        currentTemp: 'Current Temp',
+        targetTemp: 'Target Temp',
+        probeAlert: '⚠ Probe Error (F005): Temperature sensor not detected or disconnected. Re-plug probe!',
+        btnOn: '▶ On',
+        btnStandby: '⏸ Standby',
+        btnFull: '🔥 Full',
+        btnOff: '⏻ Off',
+        metaFw: 'FW',
+        metaMac: 'Wi-Fi MAC',
+        preheatingTag: '0 (preheating)',
+        quickTempTitle: 'Quick Temperature',
+        targetC: 'Target (°C)',
+        timerMinHold: 'Timer (min, 0=hold)',
+        setAndStart: 'Set & Start',
+        multiStepTitle: 'Multi-Step Schedule',
+        fromVulcan: '↓ From Vulcan',
+        addStep: '+ Add Step',
+        totalLabel: 'Total',
+        savePreset: '💾 Save Preset',
+        sendAndStart: '🚀 Send & Start',
+        savedPresetsTitle: 'Saved Schedule Presets',
+        bleLogTitle: 'BLE Protocol Log',
+        clear: 'Clear',
+        stepN: 'Step {n}',
+        tempC: 'Temp (°C)',
+        hours: 'Hours',
+        minutes: 'Minutes',
+        load: 'Load',
+        stDisconnected: 'Disconnected',
+        stOff: 'Off',
+        stStandby: 'Standby',
+        stHeating: 'Heating',
+        stHolding: 'Holding',
+        stDone: 'Done / Keep-Warm',
+        stRunning: 'Running',
+        stFull: 'Full Power',
+        stProbeErr: 'Probe Error (F005)',
+        stOther: 'Status {s}',
+        preheatProgress: 'Preheating → {temp}°C (timer starts at target)',
+        elapsedTarget: 'Elapsed {elapsed} · Target {target}',
+        remainingOf: 'Remaining {rem} / {total}',
+        stepActive: 'Step {cur}/{len} · {temp}°C',
+        btReady: 'Web Bluetooth Ready',
+        btUnavailable: 'Unavailable',
+        btNeedsHttps: 'Needs HTTPS/localhost',
+        btUnavailableWarn: 'Web Bluetooth is unavailable here. Use Chrome/Edge on Desktop or Android over HTTPS or http://localhost (Demo mode still works).',
+        btHttpsWarn: 'Web Bluetooth requires a secure context (HTTPS or http://localhost).',
+        logInit: 'Ready. Click "Connect BLE" to pair with your KitchBot Vulcan.',
+        logCleared: 'Log cleared.',
+        toastNoBt: 'Web Bluetooth not supported in this browser',
+        toastConnected: 'Connected to {name}',
+        toastSent: 'Sent: {cmd}',
+        toastAddStep: 'Add at least 1 step first',
+        toastBadStepTemp: 'Step {n}: temperature must be between 0.1°C and 350.0°C',
+        toastBadTemp: 'Enter a valid temperature (0.1 – 350.0 °C)',
+        toastStarted: 'Started {n}-step schedule',
+        toastNoDeviceSteps: 'No steps currently stored on Vulcan',
+        toastLoadedDevice: 'Loaded {n} step(s) from Vulcan',
+        toastLoadedPreset: 'Loaded "{name}"',
+        toastSavedPreset: 'Preset saved',
+        toastDisconnectFirst: 'Disconnect real BLE first',
+        promptPresetName: 'Preset name:',
+        defaultCustomName: 'Custom ({temp}°C)',
+        dUnit: 'd', hUnit: 'h', mUnit: 'm',
+        defaultPresets: [
+          { name: 'Sous-Vide Steak (55°C · 2h)', steps: [{ temp: 55.0, time: 120 }] },
+          { name: 'Onsen Egg (63.5°C · 45m)', steps: [{ temp: 63.5, time: 45 }] },
+          { name: '2-Stage Braise (85°C 1h → 65°C 2h)', steps: [{ temp: 85.0, time: 60 }, { temp: 65.0, time: 120 }] }
+        ]
+      }
+    };
+
+    function detectLang() {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved && I18N[saved]) return saved;
+      return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh-TW' : 'en';
+    }
+
+    let currentLang = detectLang();
+
+    function t(key, vars = {}) {
+      const dict = I18N[currentLang] || I18N['en'];
+      let val = dict[key] ?? I18N['en'][key] ?? key;
+      if (typeof val === 'string') {
+        for (const [k, v] of Object.entries(vars)) {
+          val = val.replaceAll(`{${k}}`, String(v));
+        }
+      }
+      return val;
+    }
+
+    function applyLang() {
+      document.documentElement.lang = currentLang === 'zh-TW' ? 'zh-Hant' : 'en';
+      document.title = t('pageTitle');
+      $('btnLang').textContent = t('langBtn');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+      updateCompatBanner();
+      renderEditor();
+      renderPresets();
+      updateUI();
+    }
+
+    // =========================================================================
+    // KitchBot Vulcan BLE Protocol Constants (Verified on FW 1.0.C)
     // =========================================================================
     const UUID_SERVICE   = '000018aa-0000-1000-8000-00805f9b34fb';
-    const UUID_STATUS    = '00001aaa-0000-1000-8000-00805f9b34fb'; // Read + Notify
-    const UUID_CMD       = '00001aab-0000-1000-8000-00805f9b34fb'; // Write cmd / Read SSID
-    const UUID_STEPS     = '00001aac-0000-1000-8000-00805f9b34fb'; // Read / Write 20B (5 x 4B)
-    const UUID_WIFI_MAC  = '00001aad-0000-1000-8000-00805f9b34fb'; // Read 12-char hex
-    const UUID_CONN_MODE = '00001aae-0000-1000-8000-00805f9b34fb'; // Write prod/stg/dev
+    const UUID_STATUS    = '00001aaa-0000-1000-8000-00805f9b34fb';
+    const UUID_CMD       = '00001aab-0000-1000-8000-00805f9b34fb';
+    const UUID_STEPS     = '00001aac-0000-1000-8000-00805f9b34fb';
+    const UUID_WIFI_MAC  = '00001aad-0000-1000-8000-00805f9b34fb';
 
     const CMD_STOP       = new Uint8Array([0x80, 0x01, 0x00]);
     const CMD_TURN_ON    = new Uint8Array([0x80, 0x01, 0x01]);
@@ -305,15 +493,7 @@
     const CMD_TURN_OFF   = new Uint8Array([0x80, 0x01, 0x03]);
 
     const PRESETS_KEY = 'vulcan_schedule_presets_v1';
-    const DEFAULT_PRESETS = [
-      { name: 'Sous-Vide Steak (55°C · 2h)', steps: [{ temp: 55.0, time: 120 }] },
-      { name: 'Onsen Egg (63.5°C · 45m)', steps: [{ temp: 63.5, time: 45 }] },
-      { name: '2-Stage Braise (85°C 1h → 65°C 2h)', steps: [{ temp: 85.0, time: 60 }, { temp: 65.0, time: 120 }] }
-    ];
 
-    // =========================================================================
-    // State
-    // =========================================================================
     const state = {
       connected: false,
       demo: false,
@@ -338,7 +518,7 @@
     function log(msg) {
       const box = $('logBox');
       const ts = new Date().toLocaleTimeString('en-GB', { hour12: false });
-      box.textContent += `\n[${ts}] ${msg}`;
+      box.textContent += (box.textContent ? '\n' : '') + `[${ts}] ${msg}`;
       box.scrollTop = box.scrollHeight;
     }
 
@@ -361,9 +541,9 @@
       const h = Math.floor((mins % 1440) / 60);
       const m = mins % 60;
       const parts = [];
-      if (d) parts.push(`${d}d`);
-      if (h) parts.push(`${h}h`);
-      if (m || !parts.length) parts.push(`${m}m`);
+      if (d) parts.push(`${d}${t('dUnit')}`);
+      if (h) parts.push(`${h}${t('hUnit')}`);
+      if (m || !parts.length) parts.push(`${m}${t('mUnit')}`);
       return parts.join(' ');
     }
 
@@ -381,14 +561,14 @@
     // BLE Packet Encoders / Decoders
     // =========================================================================
     function encodeSteps(steps) {
-      const buf = new Uint8Array(20); // Always 5 steps x 4 bytes
+      const buf = new Uint8Array(20);
       const dv = new DataView(buf.buffer);
       for (let i = 0; i < 5; i++) {
         const s = steps[i] || { temp: 0, time: 0 };
         const t10 = Math.max(0, Math.min(3500, Math.round((Number(s.temp) || 0) * 10)));
         const mins = Math.max(0, Math.min(65535, Math.round(Number(s.time) || 0)));
-        dv.setUint16(i * 4, t10, true);      // little-endian temp * 10
-        dv.setUint16(i * 4 + 2, mins, true); // little-endian minutes
+        dv.setUint16(i * 4, t10, true);
+        dv.setUint16(i * 4 + 2, mins, true);
       }
       return buf;
     }
@@ -448,7 +628,7 @@
         return;
       }
       if (!navigator.bluetooth) {
-        showToast('Web Bluetooth not supported in this browser');
+        showToast(t('toastNoBt'));
         return;
       }
       try {
@@ -478,8 +658,8 @@
 
         state.connected = true;
         state.demo = false;
-        log(`Connected & subscribed to 0x1AAA notifications.`);
-        showToast(`Connected to ${state.telemetry.name}`);
+        log('Connected & subscribed to 0x1AAA notifications.');
+        showToast(t('toastConnected', { name: state.telemetry.name }));
         updateUI();
 
         await readAllState();
@@ -573,7 +753,6 @@
     function onStatusNotify(event) {
       const dv = event.target.value;
       const u8 = new Uint8Array(dv.buffer);
-      // Full 38-byte ASCII status packet (starts with '0' or 'F')
       if (u8.length >= 38 && (u8[0] === 0x30 || u8[0] === 0x46)) {
         const raw = dec.decode(u8);
         log(`NOTIFY [1AAA] full="${raw}"`);
@@ -588,11 +767,11 @@
       if (type === 0x01) {
         readAllState();
       } else if (type === 0x02) {
-        const t = parseInt(payload.substr(0, 4), 10) / 10;
-        if (!Number.isNaN(t)) { state.telemetry.temperature = t; updateUI(); }
+        const val = parseInt(payload.substr(0, 4), 10) / 10;
+        if (!Number.isNaN(val)) { state.telemetry.temperature = val; updateUI(); }
       } else if (type === 0x03) {
-        const t = parseInt(payload.substr(0, 4), 10) / 10;
-        if (!Number.isNaN(t)) { state.telemetry.target = t; updateUI(); }
+        const val = parseInt(payload.substr(0, 4), 10) / 10;
+        if (!Number.isNaN(val)) { state.telemetry.target = val; updateUI(); }
       }
     }
 
@@ -604,7 +783,7 @@
           state.telemetry.status = demoStatus;
           if (demoSub) state.telemetry.sub_status = demoSub;
         }
-        showToast(`Sent: ${name}`);
+        showToast(t('toastSent', { cmd: name }));
         setTimeout(() => readAllState(), 400);
       } catch (e) {
         log(`Command ${name} failed: ${e.message}`);
@@ -614,20 +793,19 @@
 
     async function sendStepsAndStart(steps, source = 'Schedule') {
       if (!state.connected) return;
-      if (!steps.length) { showToast('Add at least 1 step first'); return; }
+      if (!steps.length) { showToast(t('toastAddStep')); return; }
       const badIdx = steps.findIndex(s => Number.isNaN(Number(s.temp)) || Number(s.temp) < 0.1 || Number(s.temp) > 350);
       if (badIdx !== -1) {
-        showToast(`Step ${badIdx + 1}: temperature must be between 0.1°C and 350.0°C`);
+        showToast(t('toastBadStepTemp', { n: badIdx + 1 }));
         log(`[${source}] Blocked: Step ${badIdx + 1} temp (${steps[badIdx].temp}) must be >= 0.1°C.`);
         return;
       }
       const valid = steps.slice(0, 5);
-
       const payload = encodeSteps(valid);
-      log(`[${source}] Sending ${valid.length} step(s): ${valid.map((s,i)=>`#${i+1} ${s.temp}°C/${s.time}m`).join(' -> ')}`);
+      log(`[${source}] Sending ${valid.length} step(s): ${valid.map((s, i) => `#${i + 1} ${s.temp}°C/${s.time}m`).join(' -> ')}`);
+
       try {
-        // Exit Full Power / running state cleanly before writing new schedule
-        if (state.telemetry.status === '0003' || state.telemetry.sub_status === '0003') {
+        if (state.telemetry.status === '0003') {
           await writeChar(state.chars.cmd, CMD_STOP, '1AAB STOP (exit full power)');
           await new Promise(r => setTimeout(r, 300));
         }
@@ -639,8 +817,9 @@
           state.telemetry.status = '0002';
           state.telemetry.sub_status = '0001';
           state.telemetry.tick = 0;
+          state.telemetry.tick2 = 0;
         }
-        showToast(`Started ${valid.length}-step schedule`);
+        showToast(t('toastStarted', { n: valid.length }));
         setTimeout(() => readAllState(), 500);
       } catch (e) {
         log(`Send schedule failed: ${e.message}`);
@@ -652,69 +831,87 @@
     // UI Rendering
     // =========================================================================
     function getStatusInfo(status, sub) {
-      if (!state.connected) return { text: 'Disconnected', cls: '' };
-      if (status === '0000') return { text: 'Off (已關機)', cls: '' };
-      if (status === '0001') return { text: 'Standby (休眠中)', cls: '' };
+      if (!state.connected) return { text: t('stDisconnected'), cls: '' };
+      if (status === '0000') return { text: t('stOff'), cls: '' };
+      if (status === '0001') return { text: t('stStandby'), cls: '' };
       if (status === '0002') {
-        if (sub === '0001') return { text: 'Heating (加熱中)', cls: 'heating' };
-        if (sub === '0002') return { text: 'Holding (保溫中)', cls: 'holding' };
-        if (sub === '0003') return { text: 'Done / Keep-Warm (已完成)', cls: 'holding' };
-        return { text: 'Running', cls: 'heating' };
+        if (sub === '0001') return { text: t('stHeating'), cls: 'heating' };
+        if (sub === '0002') return { text: t('stHolding'), cls: 'holding' };
+        if (sub === '0003') return { text: t('stDone'), cls: 'holding' };
+        return { text: t('stRunning'), cls: 'heating' };
       }
-      if (status === '0003') return { text: 'Full Power (全功率)', cls: 'full' };
-      if (status === 'F005') return { text: 'Probe Error (F005)', cls: 'error' };
-      return { text: `Status ${status}`, cls: '' };
+      if (status === '0003') return { text: t('stFull'), cls: 'full' };
+      if (status === 'F005') return { text: t('stProbeErr'), cls: 'error' };
+      return { text: t('stOther', { s: status }), cls: '' };
+    }
+
+    function updateCompatBanner() {
+      if (!navigator.bluetooth) {
+        $('btWarn').style.display = 'block';
+        $('btWarn').textContent = t('btUnavailableWarn');
+        $('bleCompat').textContent = t('btUnavailable');
+      } else if (!window.isSecureContext) {
+        $('btWarn').style.display = 'block';
+        $('btWarn').textContent = t('btHttpsWarn');
+        $('bleCompat').textContent = t('btNeedsHttps');
+      } else {
+        $('btWarn').style.display = 'none';
+        $('bleCompat').textContent = t('btReady');
+      }
     }
 
     function updateUI() {
       const c = state.connected;
       $('connDot').classList.toggle('connected', c);
       $('connSub').textContent = c
-        ? `${state.demo ? '[DEMO] ' : ''}${state.telemetry.name || 'Vulcan'} · Connected`
-        : 'Disconnected · Local BLE';
-      $('btnConnect').textContent = c ? 'Disconnect' : 'Connect BLE';
+        ? t('connectedSub', { prefix: state.demo ? '[DEMO] ' : '', name: state.telemetry.name || 'Vulcan' })
+        : t('disconnectedSub');
+      $('btnConnect').textContent = c ? t('disconnect') : t('connectBle');
       $('btnConnect').classList.toggle('btn-danger', c);
       $('btnConnect').classList.toggle('btn-primary', !c);
 
-      ['btnRefresh','btnOn','btnStop','btnFull','btnOff','btnQuickStart','btnSendSchedule','btnLoadFromDevice']
+      ['btnRefresh', 'btnOn', 'btnStop', 'btnFull', 'btnOff', 'btnQuickStart', 'btnSendSchedule', 'btnLoadFromDevice']
         .forEach(id => { $(id).disabled = !c; });
 
-      const t = state.telemetry;
-      $('valTemp').textContent = (c && t.temperature != null && !Number.isNaN(t.temperature)) ? t.temperature.toFixed(1) : '--.-';
-      $('valTarget').textContent = (c && t.target != null && !Number.isNaN(t.target)) ? t.target.toFixed(1) : '--.-';
+      const tm = state.telemetry;
+      $('valTemp').textContent = (c && tm.temperature != null && !Number.isNaN(tm.temperature)) ? tm.temperature.toFixed(1) : '--.-';
+      $('valTarget').textContent = (c && tm.target != null && !Number.isNaN(tm.target)) ? tm.target.toFixed(1) : '--.-';
 
-      const info = getStatusInfo(t.status, t.sub_status);
+      const info = getStatusInfo(tm.status, tm.sub_status);
       const badge = $('statusBadge');
       badge.textContent = info.text;
       badge.className = `badge ${info.cls}`;
 
-      $('probeAlert').style.display = (c && t.status === 'F005') ? 'block' : 'none';
-      $('metaFw').textContent = c ? (t.version || '--') : '--';
-      $('metaMac').textContent = c ? (t.wifi_mac || '--') : '--';
-      $('metaTick').textContent = c ? `${fmtSeconds(t.tick)} (${t.tick}s)` : '--';
-      $('metaTick2').textContent = c ? (t.tick2 > 0 ? `${fmtSeconds(t.tick2)} (${t.tick2}s)` : '0 (preheating)') : '--';
+      $('probeAlert').style.display = (c && tm.status === 'F005') ? 'block' : 'none';
+      $('metaFw').textContent = c ? (tm.version || '--') : '--';
+      $('metaMac').textContent = c ? (tm.wifi_mac || '--') : '--';
+      $('metaTick').textContent = c ? `${fmtSeconds(tm.tick)} (${tm.tick}s)` : '--';
+      $('metaTick2').textContent = c ? (tm.tick2 > 0 ? `${fmtSeconds(tm.tick2)} (${tm.tick2}s)` : t('preheatingTag')) : '--';
 
-      // Progress bar for active timed steps (matches mod_1845: countdown starts only after target reached, when tick2 > 0)
-      const activeSteps = (t.steps || []).filter(s => s.time > 0);
+      const activeSteps = (tm.steps || []).filter(s => s.time > 0);
       const totalSec = activeSteps.reduce((acc, s) => acc + s.time * 60, 0);
-      if (c && totalSec > 0 && (t.status === '0002' || t.tick > 0)) {
+      if (c && totalSec > 0 && (tm.status === '0002' || tm.tick > 0)) {
         $('progressWrap').style.display = 'block';
-        if (t.tick2 === 0) {
+        if (tm.tick2 === 0) {
           $('progressFill').style.width = '0%';
-          $('lblStepActive').textContent = `Preheating → ${activeSteps[0].temp.toFixed(1)}°C (timer starts at target)`;
-          $('lblTick').textContent = `Elapsed ${fmtSeconds(t.tick)} · Target ${fmtMinutes(totalSec / 60)}`;
+          $('lblStepActive').textContent = t('preheatProgress', { temp: activeSteps[0].temp.toFixed(1) });
+          $('lblTick').textContent = t('elapsedTarget', { elapsed: fmtSeconds(tm.tick), target: fmtMinutes(totalSec / 60) });
         } else {
-          const cookElapsed = Math.max(0, t.tick - t.tick2);
+          const cookElapsed = Math.max(0, tm.tick - tm.tick2);
           const remaining = Math.max(0, totalSec - cookElapsed);
           const pct = Math.min(100, (cookElapsed / totalSec) * 100);
           $('progressFill').style.width = `${pct.toFixed(1)}%`;
-          $('lblTick').textContent = `Remaining ${fmtSeconds(remaining)} / ${fmtMinutes(totalSec / 60)}`;
+          $('lblTick').textContent = t('remainingOf', { rem: fmtSeconds(remaining), total: fmtMinutes(totalSec / 60) });
           let acc = 0, curIdx = activeSteps.length - 1;
           for (let i = 0; i < activeSteps.length; i++) {
             acc += activeSteps[i].time * 60;
             if (cookElapsed < acc) { curIdx = i; break; }
           }
-          $('lblStepActive').textContent = `Step ${curIdx + 1}/${activeSteps.length} · ${activeSteps[curIdx].temp.toFixed(1)}°C`;
+          $('lblStepActive').textContent = t('stepActive', {
+            cur: curIdx + 1,
+            len: activeSteps.length,
+            temp: activeSteps[curIdx].temp.toFixed(1)
+          });
         }
       } else {
         $('progressWrap').style.display = 'none';
@@ -737,7 +934,7 @@
         el.className = 'step-item';
         el.innerHTML = `
           <div class="step-header">
-            <span>Step ${idx + 1}</span>
+            <span>${t('stepN', { n: idx + 1 })}</span>
             <div class="row">
               ${idx > 0 ? `<button class="btn btn-sm" data-act="up" data-i="${idx}">↑</button>` : ''}
               ${idx < state.editorSteps.length - 1 ? `<button class="btn btn-sm" data-act="down" data-i="${idx}">↓</button>` : ''}
@@ -746,15 +943,15 @@
           </div>
           <div class="row">
             <label class="field">
-              Temp (°C)
+              ${t('tempC')}
               <input type="number" min="0.1" max="350" step="0.1" value="${step.temp}" data-field="temp" data-i="${idx}" />
             </label>
             <label class="field">
-              Hours
+              ${t('hours')}
               <input type="number" min="0" max="720" step="1" value="${hrs}" data-field="hrs" data-i="${idx}" />
             </label>
             <label class="field">
-              Minutes
+              ${t('minutes')}
               <input type="number" min="0" max="59" step="1" value="${mins}" data-field="mins" data-i="${idx}" />
             </label>
           </div>
@@ -791,11 +988,27 @@
           const i = Number(btn.dataset.i);
           const act = btn.dataset.act;
           if (act === 'del') state.editorSteps.splice(i, 1);
-          if (act === 'up' && i > 0) [state.editorSteps[i-1], state.editorSteps[i]] = [state.editorSteps[i], state.editorSteps[i-1]];
-          if (act === 'down' && i < state.editorSteps.length - 1) [state.editorSteps[i+1], state.editorSteps[i]] = [state.editorSteps[i], state.editorSteps[i+1]];
+          if (act === 'up' && i > 0) [state.editorSteps[i - 1], state.editorSteps[i]] = [state.editorSteps[i], state.editorSteps[i - 1]];
+          if (act === 'down' && i < state.editorSteps.length - 1) [state.editorSteps[i + 1], state.editorSteps[i]] = [state.editorSteps[i], state.editorSteps[i + 1]];
           renderEditor();
         });
       });
+    }
+
+    function readEditorStepsFromDOM() {
+      const items = $('stepList').querySelectorAll('.step-item');
+      const steps = [];
+      items.forEach(el => {
+        const tempInp = el.querySelector('input[data-field="temp"]');
+        const rawT = parseFloat(tempInp.value);
+        const temp = Number.isNaN(rawT) ? 0.1 : Math.max(0.1, Math.min(350, Math.round(rawT * 10) / 10));
+        if (Number.isNaN(rawT) || rawT < 0.1) tempInp.value = temp.toFixed(1);
+        const h = Math.max(0, Math.floor(parseFloat(el.querySelector('input[data-field="hrs"]').value) || 0));
+        const m = Math.max(0, Math.min(59, Math.floor(parseFloat(el.querySelector('input[data-field="mins"]').value) || 0)));
+        steps.push({ temp, time: Math.min(65535, h * 60 + m) });
+      });
+      state.editorSteps = steps;
+      return steps;
     }
 
     // =========================================================================
@@ -804,8 +1017,8 @@
     function getPresets() {
       try {
         const raw = localStorage.getItem(PRESETS_KEY);
-        return raw ? JSON.parse(raw) : DEFAULT_PRESETS;
-      } catch { return DEFAULT_PRESETS; }
+        return raw ? JSON.parse(raw) : t('defaultPresets');
+      } catch { return t('defaultPresets'); }
     }
 
     function savePresets(arr) {
@@ -826,7 +1039,7 @@
             <strong>${p.name}</strong>
             <span>${summary}</span>
           </div>
-          <button class="btn btn-sm" data-load="${idx}">Load</button>
+          <button class="btn btn-sm" data-load="${idx}">${t('load')}</button>
           <button class="btn btn-sm btn-danger" data-del="${idx}">✕</button>
         `;
         list.appendChild(el);
@@ -837,7 +1050,7 @@
           const i = Number(el.dataset.load ?? el.dataset.i);
           state.editorSteps = getPresets()[i].steps.map(s => ({ ...s }));
           renderEditor();
-          showToast(`Loaded "${getPresets()[i].name}"`);
+          showToast(t('toastLoadedPreset', { name: getPresets()[i].name }));
         });
       });
 
@@ -853,6 +1066,12 @@
     // =========================================================================
     // Event Wiring
     // =========================================================================
+    $('btnLang').addEventListener('click', () => {
+      currentLang = currentLang === 'zh-TW' ? 'en' : 'zh-TW';
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyLang();
+    });
+
     $('btnConnect').addEventListener('click', connectBLE);
     $('btnRefresh').addEventListener('click', readAllState);
     $('btnOn').addEventListener('click', () => sendPowerCmd(CMD_TURN_ON, 'TURN_ON', '0002', '0001'));
@@ -860,33 +1079,14 @@
     $('btnFull').addEventListener('click', () => sendPowerCmd(CMD_FULL_POWER, 'FULL_POWER', '0003', '0003'));
     $('btnOff').addEventListener('click', () => sendPowerCmd(CMD_TURN_OFF, 'TURN_OFF', '0000', '0000'));
 
-    function readEditorStepsFromDOM() {
-      const items = $('stepList').querySelectorAll('.step-item');
-      const steps = [];
-      items.forEach(el => {
-        const tempInp = el.querySelector('input[data-field="temp"]');
-        const rawT = parseFloat(tempInp.value);
-        const t = Number.isNaN(rawT) ? 0.1 : Math.max(0.1, Math.min(350, Math.round(rawT * 10) / 10));
-        if (Number.isNaN(rawT) || rawT < 0.1) tempInp.value = t.toFixed(1);
-        const h = Math.max(0, Math.floor(parseFloat(el.querySelector('input[data-field="hrs"]').value) || 0));
-        const m = Math.max(0, Math.min(59, Math.floor(parseFloat(el.querySelector('input[data-field="mins"]').value) || 0)));
-        steps.push({
-          temp: t,
-          time: Math.min(65535, h * 60 + m)
-        });
-      });
-      state.editorSteps = steps;
-      return steps;
-    }
-
     $('btnQuickStart').addEventListener('click', () => {
       const temp = parseFloat($('quickTemp').value);
       const time = Math.max(0, Math.round(parseFloat($('quickMin').value) || 0));
-      if (Number.isNaN(temp) || temp <= 0 || temp > 350) {
-        showToast('Enter a valid temperature (0.1 – 350.0 °C)');
+      if (Number.isNaN(temp) || temp < 0.1 || temp > 350) {
+        showToast(t('toastBadTemp'));
         return;
       }
-      sendStepsAndStart([{ temp, time }], 'QuickTemp');
+      sendStepsAndStart([{ temp: Math.round(temp * 10) / 10, time }], 'QuickTemp');
     });
 
     $('btnAddStep').addEventListener('click', () => {
@@ -904,26 +1104,27 @@
 
     $('btnLoadFromDevice').addEventListener('click', () => {
       const active = (state.telemetry.steps || []).filter(s => s.temp > 0);
-      if (!active.length) { showToast('No steps currently stored on Vulcan'); return; }
+      if (!active.length) { showToast(t('toastNoDeviceSteps')); return; }
       state.editorSteps = active.map(s => ({ ...s }));
       renderEditor();
-      showToast(`Loaded ${active.length} step(s) from Vulcan`);
+      showToast(t('toastLoadedDevice', { n: active.length }));
     });
 
     $('btnSavePreset').addEventListener('click', () => {
-      if (!state.editorSteps.length) { showToast('Add at least 1 step first'); return; }
-      const name = prompt('Preset name:', `Custom (${state.editorSteps[0].temp}°C)`);
+      const steps = readEditorStepsFromDOM();
+      if (!steps.length) { showToast(t('toastAddStep')); return; }
+      const name = prompt(t('promptPresetName'), t('defaultCustomName', { temp: steps[0].temp }));
       if (!name) return;
       const arr = getPresets();
-      arr.unshift({ name: name.trim(), steps: state.editorSteps.map(s => ({ ...s })) });
+      arr.unshift({ name: name.trim(), steps: steps.map(s => ({ ...s })) });
       savePresets(arr);
-      showToast('Preset saved');
+      showToast(t('toastSavedPreset'));
     });
 
-    $('btnClearLog').addEventListener('click', () => { $('logBox').textContent = 'Log cleared.'; });
+    $('btnClearLog').addEventListener('click', () => { $('logBox').textContent = t('logCleared'); });
 
     $('btnDemo').addEventListener('click', () => {
-      if (state.connected && !state.demo) { showToast('Disconnect real BLE first'); return; }
+      if (state.connected && !state.demo) { showToast(t('toastDisconnectFirst')); return; }
       if (state.demo) { disconnectBLE(); return; }
       state.demo = true;
       state.connected = true;
@@ -931,30 +1132,16 @@
         name: 'Vulcan-Demo', status: '0002', sub_status: '0001',
         temperature: 48.2, target: 55.0,
         wifi_online: false, system_online: false, ble_online: true,
-        tick: 420, tick2: 0, token: '0', version: '1.2.3', wifi_mac: 'AA:BB:CC:DD:EE:FF', ssid: '',
+        tick: 420, tick2: 0, token: '0', version: '1.0.C', wifi_mac: 'AA:BB:CC:DD:EE:FF', ssid: '',
         steps: [{ temp: 55.0, time: 60 }, { temp: 65.0, time: 30 }, { temp: 0, time: 0 }, { temp: 0, time: 0 }, { temp: 0, time: 0 }]
       };
-      log('Demo mode started (simulated Vulcan telemetry).');
+      log('Demo mode started.');
       updateUI();
       startPolling();
     });
 
-    // Init compatibility check
-    if (!navigator.bluetooth) {
-      $('btWarn').style.display = 'block';
-      $('btWarn').textContent = 'Web Bluetooth is unavailable here. Use Chrome/Edge on Desktop or Android over HTTPS or http://localhost (Demo mode still works).';
-      $('bleCompat').textContent = 'Unavailable';
-    } else if (!window.isSecureContext) {
-      $('btWarn').style.display = 'block';
-      $('btWarn').textContent = 'Web Bluetooth requires a secure context (HTTPS or http://localhost).';
-      $('bleCompat').textContent = 'Needs HTTPS/localhost';
-    } else {
-      $('bleCompat').textContent = 'Web Bluetooth Ready';
-    }
-
-    renderEditor();
-    renderPresets();
-    updateUI();
+    $('logBox').textContent = t('logInit');
+    applyLang();
 
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

@@ -1,3 +1,5 @@
+**English** | [繁體中文](README.zh-TW.md)
+
 # KitchBot Vulcan — Local BLE Web Controller
 
 A lightweight, 100% static **Web Bluetooth PWA** for controlling the **KitchBot Vulcan** smart temperature controller directly over Bluetooth Low Energy (BLE) — no account, no cloud server, and no app installation required.
