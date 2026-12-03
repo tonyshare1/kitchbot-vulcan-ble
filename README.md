@@ -23,13 +23,7 @@ A lightweight, 100% static **Web Bluetooth PWA** for controlling the **KitchBot 
 | Windows / macOS / Linux | Chrome / Edge | Yes |
 | iOS | Safari | No (Apple does not support Web Bluetooth; use [Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055)) |
 
-> Web Bluetooth requires **HTTPS** (automatically provided by GitHub Pages, Cloudflare Pages, or Netlify) or `http://localhost`.
-
-## Deploy on GitHub Pages
-1. Push the contents of this folder to a GitHub repository.
-2. Open **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**, choose `main` and `/ (root)`, and click **Save**.
-4. Visit `https://<your-username>.github.io/<your-repo>/` in Chrome or Edge.
+> Web Bluetooth requires **HTTPS** or `http://localhost`.
 
 ## BLE Protocol Summary
 - **Service**: `000018AA-0000-1000-8000-00805F9B34FB`

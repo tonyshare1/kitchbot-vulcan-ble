@@ -24,13 +24,7 @@
 | Windows / macOS / Linux | Chrome / Edge | 支援 |
 | iOS | Safari / Chrome | 不支援（Apple 限制 WebKit 未實作 Web Bluetooth；可改用 [Bluefy](https://apps.apple.com/app/bluefy-web-ble-browser/id1492822055) 開啟網址） |
 
-> Web Bluetooth 需要在 **HTTPS**（GitHub Pages、Cloudflare Pages、Netlify 皆自動提供）或 `http://localhost` 環境下執行。
-
-## 部署到 GitHub Pages
-1. 將本專案檔案推送至 GitHub 儲存庫。
-2. 開啟 **Settings → Pages**。
-3. 在 **Build and deployment** 中選擇 **Deploy from a branch**，分支選 `main`、資料夾選 `/ (root)` 並按 **Save**。
-4. 使用 Chrome 或 Edge 開啟 `https://<your-username>.github.io/<your-repo>/`。
+> Web Bluetooth 需要在 **HTTPS** 或 `http://localhost` 環境下執行。
 
 ## BLE 通訊協定摘要
 - **主要服務（Service）**：`000018AA-0000-1000-8000-00805F9B34FB`
